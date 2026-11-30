@@ -17,6 +17,9 @@ void RedBlackTree::insert(int data) {
     newNode->color = Color::Red;
     newNode->left = nullptr;
     newNode->right = nullptr;
+    if (trace) {
+        trace("Add the new red node. If its parent is red, fix the pair.");
+    }
     insertFixup(newNode);
 }
 
@@ -59,6 +62,9 @@ void RedBlackTree::rotateLeft(Node* node) {
     replaceNode(node, pivot);
     pivot->left = node;
     node->parent = pivot;
+    if (trace) {
+        trace("Rotate left. The right child moves up.");
+    }
 }
 
 void RedBlackTree::rotateRight(Node* node) {
@@ -70,6 +76,9 @@ void RedBlackTree::rotateRight(Node* node) {
     replaceNode(node, pivot);
     pivot->right = node;
     node->parent = pivot;
+    if (trace) {
+        trace("Rotate right. The left child moves up.");
+    }
 }
 
 void RedBlackTree::insertFixup(Node* node) {
@@ -84,6 +93,9 @@ void RedBlackTree::insertFixup(Node* node) {
             parent->color = Color::Black;
             uncle->color = Color::Black;
             grandparent->color = Color::Red;
+            if (trace) {
+                trace("The uncle is red. Make both children black and their parent red. Check higher up.");
+            }
             node = grandparent;
             continue;
         }
@@ -95,6 +107,9 @@ void RedBlackTree::insertFixup(Node* node) {
             }
             parent->color = Color::Black;
             grandparent->color = Color::Red;
+            if (trace) {
+                trace("The uncle is black. Make the parent black and the grandparent red before rotating.");
+            }
             rotateRight(grandparent);
         } else {
             if (node == parent->left) {
@@ -103,10 +118,18 @@ void RedBlackTree::insertFixup(Node* node) {
             }
             parent->color = Color::Black;
             grandparent->color = Color::Red;
+            if (trace) {
+                trace("The uncle is black. Make the parent black and the grandparent red before rotating.");
+            }
             rotateLeft(grandparent);
         }
     }
-    root->color = Color::Black;
+    if (root->color == Color::Red) {
+        root->color = Color::Black;
+        if (trace) {
+            trace("Make the root black.");
+        }
+    }
 }
 
 std::vector<int> RedBlackTree::inOrder() const {
@@ -200,6 +223,11 @@ RedBlackTree::Node* RedBlackTree::deleteNode(Node* subtree, int data) {
     }
 
     delete target;
+    if (trace) {
+        trace(removedColor == Color::Black
+            ? "Remove the node. A path may have lost a black node."
+            : "Remove the node. The black counts stay the same.");
+    }
     if (removedColor == Color::Black) {
         deleteFixup(replacement, replacementParent);
     }
@@ -219,6 +247,9 @@ void RedBlackTree::deleteFixup(Node* node, Node* parent) {
         if (colorOf(sibling) == Color::Red) {
             sibling->color = Color::Black;
             parent->color = Color::Red;
+            if (trace) {
+                trace("Make the red sibling black and its parent red before rotating.");
+            }
             (this->*rotateParent)(parent);
             sibling = isLeftChild ? parent->right : parent->left;
         }
@@ -231,6 +262,9 @@ void RedBlackTree::deleteFixup(Node* node, Node* parent) {
             if (sibling != nullptr) {
                 sibling->color = Color::Red;
             }
+            if (trace) {
+                trace("The sibling's children are black. Turn the sibling red and fix the count higher up.");
+            }
             node = parent;
             parent = node->parent;
             continue;
@@ -239,6 +273,9 @@ void RedBlackTree::deleteFixup(Node* node, Node* parent) {
         if (colorOf(farChild) == Color::Black) {
             nearChild->color = Color::Black;
             sibling->color = Color::Red;
+            if (trace) {
+                trace("Only the sibling's near child is red. Change colors before rotating the sibling.");
+            }
             (this->*rotateSibling)(sibling);
             sibling = isLeftChild ? parent->right : parent->left;
             farChild = isLeftChild ? sibling->right : sibling->left;
@@ -247,12 +284,18 @@ void RedBlackTree::deleteFixup(Node* node, Node* parent) {
         sibling->color = parent->color;
         parent->color = Color::Black;
         farChild->color = Color::Black;
+        if (trace) {
+            trace("The sibling's far child is red. Change colors before rotating the parent.");
+        }
         (this->*rotateParent)(parent);
         return;
     }
 
-    if (node != nullptr) {
+    if (node != nullptr && node->color == Color::Red) {
         node->color = Color::Black;
+        if (trace) {
+            trace("Make the replacement black to even out the counts.");
+        }
     }
 }
 

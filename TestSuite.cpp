@@ -5,6 +5,8 @@
 #include <set>
 #include <vector>
 
+using namespace std;
+
 template <typename Node>
 int checkBlackHeight(const Node* node, const Node* parent) {
     if (node == nullptr) {
@@ -25,12 +27,12 @@ int checkBlackHeight(const Node* node, const Node* parent) {
     return left + (node->color == Color::Black);
 }
 
-void checkTree(RedBlackTree& tree, const std::multiset<int>& expected) {
+void checkTree(RedBlackTree& tree, const multiset<int>& expected) {
     auto root = tree.getRoot();
     using Color = decltype(root->color);
     assert(!root || root->color == Color::Black);
     checkBlackHeight(root, static_cast<decltype(root)>(nullptr));
-    assert(tree.inOrder() == std::vector<int>(expected.begin(), expected.end()));
+    assert(tree.inOrder() == vector<int>(expected.begin(), expected.end()));
 }
 
 void testBasicMethods() {
@@ -67,7 +69,7 @@ void testInsertAndDeleteTogether() {
 
     for (const auto& keys : insertionOrders) {
         RedBlackTree tree;
-        std::multiset<int> expected;
+        multiset<int> expected;
         for (int key : keys) {
             tree.insert(key);
             expected.insert(key);
@@ -86,5 +88,5 @@ void testInsertAndDeleteTogether() {
 int main() {
     testBasicMethods();
     testInsertAndDeleteTogether();
-    std::cout << "All red-black tree tests passed.\n";
+    cout << "All red-black tree tests passed.\n";
 }
